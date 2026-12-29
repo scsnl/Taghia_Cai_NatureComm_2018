@@ -1,12 +1,21 @@
 function [states, stateCell] =  estimateStatesByVitterbi(data,model,logOutProbs)
 
-Wa = model.Wa;
-Wa = Wa';
+% Vitterbi Algo
+
+
+%%     transition distribution p(h(t)|h(t-1)
+
+% Correction:
+Wa = model.Wa;                              % (prev, next) after the fix
 K = size(Wa,1);
-Aest = Wa./repmat(sum(Wa,2),1,K); 
-Aest = Aest';
+Aest = Wa ./ repmat(sum(Wa,2),1,K);         % rows = prev, sum to 1
+
+
+%%%%    estimeted pi
 Wpi = model.Wpi;
 piest = Wpi./sum(Wpi);
+%% Most likely state by Vitterbi Algo
+%%%%       emission distribution p(v(t)|h(t)) - Multivariate distribution
 nSubjs = length(data);
 states = [];
 for ns = 1:nSubjs
@@ -20,7 +29,11 @@ for ns = 1:nSubjs
             pvgh(h,t) =  exp(logOutProbs{ns}(h,t));
         end
     end
-    states = [states viterbi_path(piest, Aest',pvgh)];
-    stateCell{ns} = viterbi_path(piest, Aest',pvgh);
+
+    % Correction:
+    states = [states viterbi_path(piest, Aest, pvgh)];   % transmat(i,j)=P(j|i), no transpose
+    stateCell{ns} = viterbi_path(piest, Aest, pvgh);
+    
 end
+    %size(states)
 
